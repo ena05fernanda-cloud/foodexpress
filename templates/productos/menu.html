@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Menú Digital - FoodExpress{% endblock %}
+
+{% block content %}
+<div class="container animate-fade-in-up">
+    <!-- Hero Banner -->
+    <header class="hero-header text-white p-5 mb-5 rounded-4 shadow-sm text-center position-relative">
+        <span class="badge bg-white text-danger px-3 py-2 rounded-pill fw-bold mb-3 uppercase tracking-wider">🌟 Menú Digital</span>
+        <h1 class="display-4 fw-extrabold mb-2 text-shadow">🍔 FoodExpress</h1>
+        <p class="lead opacity-90 max-w-600 mx-auto">
+            Descubre nuestra variedad de platos preparados al instante con los ingredientes más frescos. ¡Tu pedido a un solo clic!
+        </p>
+    </header>
+
+    <!-- Category Filters -->
+    <div class="d-flex flex-wrap justify-content-center gap-2 mb-5">
+        <a href="{% url 'productos:menu' %}" class="filter-btn text-decoration-none {% if not categoria_seleccionada %}active{% endif %}">
+            ✨ Todos los Platos
+        </a>
+        {% for cat in categorias %}
+            <a href="{% url 'productos:menu' %}?categoria={{ cat }}" class="filter-btn text-decoration-none {% if categoria_seleccionada == cat %}active{% endif %}">
+                {% if cat == 'Hamburguesas' %}🍔{% elif cat == 'Pizzas' %}🍕{% elif cat == 'Bebidas' %}🥤{% elif cat == 'Postres' %}🍰{% elif cat == 'Entradas' %}🍟{% else %}🍽️{% endif %} {{ cat }}
+            </a>
+        {% endfor %}
+    </div>
+
+    <!-- Products Grid -->
+    <div class="row g-4">
+        {% if productos %}
+            {% for prod in productos %}
+                <div class="col-xl-3 col-lg-4 col-md-6 col-sm-12">
+                    <div class="card product-card">
+                        <div class="product-img-wrapper">
+                            <span class="category-badge">{{ prod.categoria }}</span>
+                            <img src="{{ prod.get_image_url }}" alt="{{ prod.nombre }}" class="product-img img-fluid">
+                        </div>
+                        <div class="card-body d-flex flex-column p-4">
+                            <h5 class="card-title fw-bold mb-2 text-dark">{{ prod.nombre }}</h5>
+                            <p class="card-text text-secondary small flex-grow-1">{{ prod.descripcion }}</p>
+                            <div class="d-flex justify-content-between align-items-center mt-3">
+                                <span class="price-tag">${{ prod.precio }}</span>
+                            </div>
+                            
+                            <!-- Formulario Añadir al Carrito -->
+                            <form action="{% url 'carrito:agregar' prod.id %}" method="post" class="mt-3">
+                                {% csrf_token %}
+                                <div class="row g-2">
+                                    <div class="col-4">
+                                        <select name="cantidad" class="form-select border-2 rounded-3 text-center fw-bold">
+                                            <option value="1">1</option>
+                                            <option value="2">2</option>
+                                            <option value="3">3</option>
+                                            <option value="4">4</option>
+                                            <option value="5">5</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-8">
+                                        <button type="submit" class="btn btn-danger w-100 rounded-3 fw-bold">
+                                            <i class="fa-solid fa-plus me-1"></i> Agregar
+                                        </button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="col-12 text-center py-5">
+                <i class="fa-solid fa-face-frown text-secondary display-1 mb-3"></i>
+                <h3 class="fw-bold">No hay productos disponibles</h3>
+                <p class="text-secondary">Prueba seleccionando otra categoría o regresa más tarde.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

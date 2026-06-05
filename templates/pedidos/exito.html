@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+
+{% block title %}¡Pedido Confirmado! - FoodExpress{% endblock %}
+
+{% block content %}
+<div class="container animate-fade-in-up my-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <!-- Animación visual éxito -->
+            <div class="text-center mb-4">
+                <div class="display-1 text-success mb-2">🎉</div>
+                <h2 class="fw-bold text-dark">¡Muchas gracias por tu compra!</h2>
+                <p class="text-secondary">Tu pedido ha sido recibido y ya está siendo preparado en nuestra cocina.</p>
+            </div>
+
+            <!-- Boleta / Ticket -->
+            <div class="ticket p-4 mb-4">
+                <div class="ticket-header text-center mb-4">
+                    <span class="fs-4 fw-bold text-danger">🍔 FoodExpress</span>
+                    <div class="text-secondary small mt-1">RECIBO DE PEDIDO</div>
+                    <div class="fw-bold fs-5 text-dark mt-2">ORDEN #{{ pedido.id }}</div>
+                    <div class="text-secondary small"><i class="fa-regular fa-clock me-1"></i> {{ pedido.fecha|date:"d/m/Y, h:i A" }}</div>
+                </div>
+
+                <div class="ticket-body">
+                    <!-- Ítems -->
+                    <div class="mb-4">
+                        <small class="text-secondary d-block fw-bold text-uppercase mb-2" style="font-size: 0.75rem; letter-spacing: 0.5px;">Detalle de Platos</small>
+                        <table class="table table-borderless table-sm align-middle mb-0">
+                            <tbody>
+                                {% for detalle in pedido.detalles.all %}
+                                    <tr>
+                                        <td>
+                                            <span class="text-dark fw-bold me-2">{{ detalle.cantidad }}x</span> 
+                                            <span class="text-secondary">{{ detalle.producto.nombre|default:"Producto Eliminado" }}</span>
+                                        </td>
+                                        <td class="text-end fw-bold text-dark">${{ detalle.subtotal }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Totales -->
+                    <div class="border-top border-light pt-3 mb-4">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span class="text-secondary small">Subtotal:</span>
+                            <span class="text-dark small">${{ pedido.total }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-secondary small">Envío:</span>
+                            <span class="text-success small fw-medium">Gratis</span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center bg-light p-3 rounded-3 mt-1">
+                            <span class="fw-bold text-dark">Monto Total:</span>
+                            <span class="fw-bold text-danger fs-5">${{ pedido.total }}</span>
+                        </div>
+                    </div>
+
+                    <!-- Datos envío -->
+                    <div class="bg-light p-3 rounded-3 mb-2">
+                        <small class="text-secondary d-block fw-bold text-uppercase mb-2" style="font-size: 0.75rem; letter-spacing: 0.5px;">Información de Envío</small>
+                        <div class="mb-2">
+                            <small class="text-secondary d-block" style="font-size: 0.75rem;">Cliente:</small>
+                            <span class="text-dark small fw-medium">{{ pedido.usuario.first_name|default:pedido.usuario.username }}</span>
+                        </div>
+                        <div class="mb-2">
+                            <small class="text-secondary d-block" style="font-size: 0.75rem;">Dirección:</small>
+                            <span class="text-dark small fw-medium">{{ pedido.direccion_entrega }}</span>
+                        </div>
+                        <div>
+                            <small class="text-secondary d-block" style="font-size: 0.75rem;">Teléfono de contacto:</small>
+                            <span class="text-dark small fw-medium">{{ pedido.telefono }}</span>
+                        </div>
+                    </div>
+
+                    <!-- Estimación -->
+                    <div class="text-center p-3 rounded-3 bg-success-subtle text-success small mt-3">
+                        <i class="fa-solid fa-truck-ramp-box me-1"></i> Tiempo de entrega estimado: <strong>30 - 45 minutos</strong>.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Acciones -->
+            <div class="d-flex flex-column flex-sm-row gap-2 justify-content-center">
+                <a href="{% url 'usuarios:historial' %}" class="btn btn-outline-danger rounded-pill px-4 fw-bold">
+                    <i class="fa-solid fa-clock-rotate-left me-1"></i> Ver Mis Pedidos
+                </a>
+                <a href="{% url 'productos:menu' %}" class="btn btn-danger rounded-pill px-4 fw-bold">
+                    <i class="fa-solid fa-utensils me-1"></i> Seguir Comprando
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

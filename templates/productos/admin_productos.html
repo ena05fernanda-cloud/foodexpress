@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+
+{% block title %}Administración de Productos - FoodExpress{% endblock %}
+
+{% block content %}
+<div class="container animate-fade-in-up">
+    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h2 class="fw-bold mb-1 text-dark"><i class="fa-solid fa-gears text-danger me-2"></i>Gestión de Productos</h2>
+            <p class="text-secondary mb-0">Panel de control administrativo para dar de alta, editar y eliminar productos del menú.</p>
+        </div>
+        <a href="{% url 'productos:crear_producto' %}" class="btn btn-danger rounded-pill px-4 py-2 fw-bold">
+            <i class="fa-solid fa-plus me-1"></i> Añadir Nuevo Producto
+        </a>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th class="ps-4">Imagen</th>
+                        <th>Nombre</th>
+                        <th>Categoría</th>
+                        <th>Precio</th>
+                        <th>Descripción</th>
+                        <th class="text-center pe-4">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if productos %}
+                        {% for prod in productos %}
+                            <tr>
+                                <td class="ps-4">
+                                    <img src="{{ prod.get_image_url }}" alt="{{ prod.nombre }}" class="rounded-3" style="width: 60px; height: 60px; object-fit: cover;">
+                                </td>
+                                <td>
+                                    <div class="fw-bold text-dark">{{ prod.nombre }}</div>
+                                </td>
+                                <td>
+                                    <span class="badge bg-secondary rounded-pill px-3 py-1 text-uppercase" style="font-size: 0.75rem;">{{ prod.categoria }}</span>
+                                </td>
+                                <td>
+                                    <span class="fw-bold text-danger">${{ prod.precio }}</span>
+                                </td>
+                                <td>
+                                    <div class="text-secondary text-truncate" style="max-width: 300px;">
+                                        {{ prod.descripcion }}
+                                    </div>
+                                </td>
+                                <td class="text-center pe-4">
+                                    <div class="d-flex justify-content-center gap-2">
+                                        <a href="{% url 'productos:editar_producto' prod.id %}" class="btn btn-sm btn-outline-primary rounded-3 px-3">
+                                            <i class="fa-solid fa-pen-to-square me-1"></i> Editar
+                                        </a>
+                                        <form action="{% url 'productos:eliminar_producto' prod.id %}" method="post" onsubmit="return confirm('¿Estás seguro de que deseas eliminar el producto \'{{ prod.nombre }}\'? This action cannot be undone.');" class="d-inline">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-sm btn-outline-danger rounded-3 px-3">
+                                                <i class="fa-solid fa-trash me-1"></i> Eliminar
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="6" class="text-center py-5">
+                                <i class="fa-solid fa-store-slash text-secondary display-4 mb-3"></i>
+                                <h5 class="text-secondary fw-bold">No hay productos en el menú todavía.</h5>
+                                <p class="text-secondary mb-0">¡Comienza agregando tu primer plato con el botón de arriba!</p>
+                            </td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

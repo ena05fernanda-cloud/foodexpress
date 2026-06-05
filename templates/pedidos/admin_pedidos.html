@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+
+{% block title %}Administración de Pedidos - FoodExpress{% endblock %}
+
+{% block content %}
+<div class="container animate-fade-in-up">
+    <div class="mb-4">
+        <h2 class="fw-bold mb-1 text-dark"><i class="fa-solid fa-receipt text-danger me-2"></i>Gestión de Pedidos</h2>
+        <p class="text-secondary mb-0">Monitorea los pedidos en tiempo real, prepara las órdenes y actualiza su estado de entrega.</p>
+    </div>
+
+    {% if pedidos %}
+        <div class="row g-4">
+            {% for pedido in pedidos %}
+                <div class="col-12">
+                    <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                        <!-- Cabecera -->
+                        <div class="card-header bg-dark text-white px-4 py-3 d-flex flex-wrap justify-content-between align-items-center gap-3">
+                            <div>
+                                <span class="fw-bold fs-5 text-warning">Pedido #{{ pedido.id }}</span>
+                                <span class="mx-2 text-secondary">|</span>
+                                <span class="small text-light"><i class="fa-regular fa-calendar me-1"></i> {{ pedido.fecha|date:"d M Y, h:i A" }}</span>
+                                <span class="mx-2 text-secondary">|</span>
+                                <span class="small text-light"><i class="fa-regular fa-user me-1 text-danger"></i> Cliente: {{ pedido.usuario.first_name|default:pedido.usuario.username }} ({{ pedido.usuario.email }})</span>
+                            </div>
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="status-badge 
+                                    {% if pedido.estado == 'Pendiente' %}status-pendiente
+                                    {% elif pedido.estado == 'Preparando' %}status-preparando
+                                    {% elif pedido.estado == 'Enviado' %}status-enviado
+                                    {% elif pedido.estado == 'Entregado' %}status-entregado
+                                    {% elif pedido.estado == 'Cancelado' %}status-cancelado
+                                    {% endif %} fw-bold shadow-sm">
+                                    {{ pedido.estado }}
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Detalle -->
+                        <div class="card-body p-4">
+                            <div class="row g-4">
+                                <!-- Detalle Comida -->
+                                <div class="col-lg-6">
+                                    <h6 class="fw-bold text-secondary mb-3"><i class="fa-solid fa-hamburger text-danger me-1"></i> Items Comprados</h6>
+                                    <ul class="list-group list-group-flush mb-0">
+                                        {% for detalle in pedido.detalles.all %}
+                                            <li class="list-group-item px-0 py-2 d-flex justify-content-between align-items-center bg-transparent border-light">
+                                                <div>
+                                                    <span class="badge bg-danger rounded-pill px-2.5 py-1 me-2">{{ detalle.cantidad }}x</span>
+                                                    <span class="text-dark fw-medium">{{ detalle.producto.nombre|default:"Producto Eliminado" }}</span>
+                                                </div>
+                                                <span class="text-secondary small">${{ detalle.subtotal }}</span>
+                                            </li>
+                                        {% endfor %}
+                                    </ul>
+                                </div>
+
+                                <!-- Datos Envío -->
+                                <div class="col-lg-3 border-start border-light ps-lg-4">
+                                    <h6 class="fw-bold text-secondary mb-3"><i class="fa-solid fa-truck-drop-off text-danger me-1"></i> Datos de Envío</h6>
+                                    <p class="mb-1 text-dark small"><strong>Dirección:</strong> {{ pedido.direccion_entrega }}</p>
+                                    <p class="mb-1 text-dark small"><strong>Teléfono:</strong> {{ pedido.telefono }}</p>
+                                    <p class="mb-0 text-danger fw-bold mt-3 fs-5">Total: ${{ pedido.total }}</p>
+                                </div>
+
+                                <!-- Acciones Flujo de Cocina -->
+                                <div class="col-lg-3 border-start border-light ps-lg-4 d-flex flex-column justify-content-center">
+                                    <h6 class="fw-bold text-secondary mb-3"><i class="fa-solid fa-sliders text-danger me-1"></i> Cambiar Estado</h6>
+                                    
+                                    <div class="d-grid gap-2">
+                                        {% if pedido.estado == 'Pendiente' %}
+                                            <form action="{% url 'pedidos:actualizar_estado' pedido.id %}" method="post">
+                                                {% csrf_token %}
+                                                <input type="hidden" name="estado" value="Preparando">
+                                                <button type="submit" class="btn btn-primary btn-sm w-100 rounded-pill py-2 fw-bold">
+                                                    <i class="fa-solid fa-fire-burner me-1"></i> Preparar Orden
+                                                </button>
+                                            </form>
+                                            <form action="{% url 'pedidos:actualizar_estado' pedido.id %}" method="post">
+                                                {% csrf_token %}
+                                                <input type="hidden" name="estado" value="Cancelado">
+                                                <button type="submit" class="btn btn-outline-danger btn-sm w-100 rounded-pill py-1.5 fw-bold" onclick="return confirm('¿Seguro que deseas cancelar esta orden?');">
+                                                    Cancelar
+                                                </button>
+                                            </form>
+                                        {% elif pedido.estado == 'Preparando' %}
+                                            <form action="{% url 'pedidos:actualizar_estado' pedido.id %}" method="post">
+                                                {% csrf_token %}
+                                                <input type="hidden" name="estado" value="Enviado">
+                                                <button type="submit" class="btn btn-purple btn-sm w-100 text-white rounded-pill py-2 fw-bold" style="background-color: #8b5cf6;">
+                                                    <i class="fa-solid fa-motorcycle me-1"></i> Despachar / Enviar
+                                                </button>
+                                            </form>
+                                        {% elif pedido.estado == 'Enviado' %}
+                                            <form action="{% url 'pedidos:actualizar_estado' pedido.id %}" method="post">
+                                                {% csrf_token %}
+                                                <input type="hidden" name="estado" value="Entregado">
+                                                <button type="submit" class="btn btn-success btn-sm w-100 rounded-pill py-2 fw-bold">
+                                                    <i class="fa-solid fa-circle-check me-1"></i> Marcar Entregado
+                                                </button>
+                                            </form>
+                                        {% elif pedido.estado == 'Entregado' %}
+                                            <div class="text-center text-success fw-bold py-2 small">
+                                                <i class="fa-solid fa-circle-check me-1"></i> Pedido Entregado
+                                            </div>
+                                        {% elif pedido.estado == 'Cancelado' %}
+                                            <div class="text-center text-danger fw-bold py-2 small">
+                                                <i class="fa-solid fa-circle-xmark me-1"></i> Pedido Cancelado
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="card border-0 shadow-sm rounded-4 text-center p-5">
+            <div class="card-body">
+                <i class="fa-solid fa-receipt text-secondary display-1 mb-4"></i>
+                <h3 class="fw-bold text-dark">No hay pedidos registrados</h3>
+                <p class="text-secondary mb-0">Los pedidos de los clientes aparecerán listados aquí en tiempo real una vez que compren.</p>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

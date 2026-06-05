@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+
+{% block title %}Iniciar Sesión - FoodExpress{% endblock %}
+
+{% block content %}
+<div class="container animate-fade-in-up my-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <!-- Back Button -->
+            <a href="{% url 'productos:menu' %}" class="btn btn-link text-decoration-none text-secondary mb-3 ps-0">
+                <i class="fa-solid fa-arrow-left me-1"></i> Volver al menú
+            </a>
+
+            <!-- Login Card -->
+            <div class="card auth-card shadow-sm p-4 rounded-4 border-0">
+                <div class="card-body">
+                    <div class="text-center mb-4">
+                        <span class="fs-1">🔑</span>
+                        <h3 class="fw-bold mt-2 text-dark">Iniciar Sesión</h3>
+                        <p class="text-secondary small">Accede a tu cuenta de FoodExpress para realizar pedidos.</p>
+                    </div>
+
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+                        
+                        <!-- Form Fields -->
+                        {% for field in form %}
+                            <div class="mb-3">
+                                <label for="{{ field.id_for_label }}" class="form-label fw-bold small text-secondary">
+                                    {% if field.name == 'username' %}
+                                        <i class="fa-regular fa-user me-1 text-danger"></i> Nombre de Usuario
+                                    {% elif field.name == 'password' %}
+                                        <i class="fa-solid fa-key me-1 text-danger"></i> Contraseña
+                                    {% else %}
+                                        {{ field.label }}
+                                    {% endif %}
+                                </label>
+                                <!-- Render input field manually with class form-control injected dynamically by form -->
+                                {{ field }}
+                                {% if field.errors %}
+                                    <div class="text-danger small mt-1">{{ field.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+
+                        <!-- Submit Button -->
+                        <button type="submit" class="btn btn-danger w-100 rounded-pill py-2.5 fw-bold mt-3">
+                            <i class="fa-solid fa-right-to-bracket me-2"></i> Ingresar
+                        </button>
+                    </form>
+
+                    <div class="text-center mt-4 pt-2 border-top border-light">
+                        <p class="text-secondary small mb-0">
+                            ¿Aún no tienes cuenta? 
+                            <a href="{% url 'usuarios:registro' %}" class="text-danger fw-bold text-decoration-none">Regístrate aquí</a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

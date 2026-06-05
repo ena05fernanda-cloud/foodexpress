@@ -1,0 +1,132 @@
+{% extends 'base.html' %}
+
+{% block title %}Mi Carrito de Compras - FoodExpress{% endblock %}
+
+{% block content %}
+<div class="container animate-fade-in-up">
+    <div class="mb-4">
+        <h2 class="fw-bold mb-1 text-dark"><i class="fa-solid fa-cart-shopping text-danger me-2"></i>Tu Carrito de Compras</h2>
+        <p class="text-secondary mb-0">Revisa la lista de platos que has seleccionado antes de confirmar tu pedido.</p>
+    </div>
+
+    {% if cart_count > 0 %}
+        <div class="row g-4">
+            <!-- Tabla de Ítems -->
+            <div class="col-lg-8">
+                <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-3">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th class="ps-4">Plato</th>
+                                    <th>Precio</th>
+                                    <th class="text-center" style="width: 140px;">Cantidad</th>
+                                    <th>Subtotal</th>
+                                    <th class="text-center pe-4">Quitar</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in cart %}
+                                    <tr>
+                                        <td class="ps-4">
+                                            <div class="d-flex align-items-center gap-3">
+                                                <img src="{{ item.producto.get_image_url }}" alt="{{ item.producto.nombre }}" class="rounded-3" style="width: 60px; height: 60px; object-fit: cover;">
+                                                <div>
+                                                    <div class="fw-bold text-dark">{{ item.producto.nombre }}</div>
+                                                    <span class="badge bg-secondary-subtle text-secondary rounded-pill px-2.5 py-0.5 text-uppercase" style="font-size: 0.7rem;">{{ item.producto.categoria }}</span>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <span class="text-secondary">${{ item.precio }}</span>
+                                        </td>
+                                        <td class="text-center">
+                                            <div class="d-flex align-items-center justify-content-center gap-2">
+                                                <!-- Restar -->
+                                                <a href="{% url 'carrito:restar' item.producto.id %}" class="btn btn-sm btn-outline-secondary rounded-circle d-flex align-items-center justify-content-center" style="width: 28px; height: 28px;">
+                                                    <i class="fa-solid fa-minus" style="font-size: 0.75rem;"></i>
+                                                </a>
+                                                <!-- Cantidad -->
+                                                <span class="fw-bold fs-6 mx-1" style="min-width: 20px;">{{ item.cantidad }}</span>
+                                                <!-- Sumar -->
+                                                <a href="{% url 'carrito:incrementar' item.producto.id %}" class="btn btn-sm btn-outline-secondary rounded-circle d-flex align-items-center justify-content-center" style="width: 28px; height: 28px;">
+                                                    <i class="fa-solid fa-plus" style="font-size: 0.75rem;"></i>
+                                                </a>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <span class="fw-bold text-dark">${{ item.subtotal }}</span>
+                                        </td>
+                                        <td class="text-center pe-4">
+                                            <a href="{% url 'carrito:eliminar' item.producto.id %}" class="btn btn-sm btn-outline-danger rounded-3" title="Eliminar del carrito">
+                                                <i class="fa-solid fa-trash"></i>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Acciones Rápidas -->
+                <div class="d-flex justify-content-between align-items-center mt-3">
+                    <a href="{% url 'productos:menu' %}" class="btn btn-outline-secondary rounded-pill px-4">
+                        <i class="fa-solid fa-arrow-left me-1"></i> Seguir Comprando
+                    </a>
+                    <a href="{% url 'carrito:limpiar' %}" class="btn btn-outline-danger rounded-pill px-4" onclick="return confirm('¿Seguro que deseas vaciar todo el carrito?');">
+                        <i class="fa-solid fa-trash-can me-1"></i> Vaciar Carrito
+                    </a>
+                </div>
+            </div>
+
+            <!-- Resumen de Pedido -->
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm rounded-4 p-4 text-dark bg-white">
+                    <h5 class="fw-bold mb-4 border-bottom border-light pb-2">Resumen de Orden</h5>
+                    
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-secondary">Subtotal:</span>
+                        <span class="fw-medium">${{ cart.get_total_price }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-3">
+                        <span class="text-secondary">Envío:</span>
+                        <span class="text-success fw-medium">¡Gratis!</span>
+                    </div>
+                    
+                    <hr class="border-light my-3">
+                    
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <span class="fw-bold fs-5">Total a Pagar:</span>
+                        <span class="fw-bold fs-4 text-danger">${{ cart.get_total_price }}</span>
+                    </div>
+
+                    <!-- Botón de Pedido -->
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'pedidos:confirmar' %}" class="btn btn-danger w-100 rounded-pill py-2.5 fw-bold fs-5">
+                            Realizar Pedido <i class="fa-solid fa-chevron-right ms-1"></i>
+                        </a>
+                    {% else %}
+                        <a href="{% url 'usuarios:login' %}?next={% url 'pedidos:confirmar' %}" class="btn btn-danger w-100 rounded-pill py-2.5 fw-bold fs-5">
+                            Inicia Sesión para Comprar <i class="fa-solid fa-chevron-right ms-1"></i>
+                        </a>
+                        <p class="text-secondary text-center small mt-2 mb-0">Necesitas tener una cuenta para poder confirmar pedidos en el sistema.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <!-- Empty State -->
+        <div class="card border-0 shadow-sm rounded-4 text-center p-5">
+            <div class="card-body">
+                <i class="fa-solid fa-cart-shopping text-secondary display-1 mb-4"></i>
+                <h3 class="fw-bold text-dark">Tu carrito está vacío</h3>
+                <p class="text-secondary max-w-500 mx-auto mb-4">Parece que aún no has agregado deliciosos platos a tu pedido. Revisa nuestro menú digital y encuentra algo rico.</p>
+                <a href="{% url 'productos:menu' %}" class="btn btn-danger rounded-pill px-5 py-2.5 fw-bold">
+                    <i class="fa-solid fa-utensils me-2"></i> Ver el Menú
+                </a>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

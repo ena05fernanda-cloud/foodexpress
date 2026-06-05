@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+
+{% block title %}Mis Pedidos - FoodExpress{% endblock %}
+
+{% block content %}
+<div class="container animate-fade-in-up">
+    <div class="mb-4">
+        <h2 class="fw-bold mb-1 text-dark"><i class="fa-solid fa-clock-rotate-left text-danger me-2"></i>Historial de Pedidos</h2>
+        <p class="text-secondary mb-0">Consulta el estado actual de tus órdenes activas y el historial completo de tus compras.</p>
+    </div>
+
+    {% if pedidos %}
+        <div class="row g-4">
+            {% for pedido in pedidos %}
+                <div class="col-12">
+                    <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-3">
+                        <!-- Header del Pedido -->
+                        <div class="card-header bg-dark text-white px-4 py-3 d-flex flex-wrap justify-content-between align-items-center gap-3">
+                            <div>
+                                <span class="fw-bold fs-5 text-warning">Pedido #{{ pedido.id }}</span>
+                                <span class="mx-2 text-secondary">|</span>
+                                <span class="small text-light"><i class="fa-regular fa-calendar me-1"></i> {{ pedido.fecha|date:"d M Y, h:i A" }}</span>
+                            </div>
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="small text-secondary me-2">Estado:</span>
+                                <span class="status-badge 
+                                    {% if pedido.estado == 'Pendiente' %}status-pendiente
+                                    {% elif pedido.estado == 'Preparando' %}status-preparando
+                                    {% elif pedido.estado == 'Enviado' %}status-enviado
+                                    {% elif pedido.estado == 'Entregado' %}status-entregado
+                                    {% elif pedido.estado == 'Cancelado' %}status-cancelado
+                                    {% endif %} fw-bold shadow-sm">
+                                    {{ pedido.estado }}
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Detalle del Pedido -->
+                        <div class="card-body p-4">
+                            <div class="row g-4">
+                                <!-- Productos -->
+                                <div class="col-lg-7">
+                                    <h6 class="fw-bold mb-3 text-secondary"><i class="fa-solid fa-pizza-slice me-1 text-danger"></i> Productos Pedidos</h6>
+                                    <ul class="list-group list-group-flush">
+                                        {% for detalle in pedido.detalles.all %}
+                                            <li class="list-group-item px-0 py-2.5 d-flex justify-content-between align-items-center bg-transparent border-light">
+                                                <div class="d-flex align-items-center">
+                                                    <span class="badge bg-danger rounded-pill me-3 px-2.5 py-1">{{ detalle.cantidad }}x</span>
+                                                    <div>
+                                                        <span class="fw-medium text-dark">{{ detalle.producto.nombre|default:"Producto Eliminado" }}</span>
+                                                        <br>
+                                                        <small class="text-secondary">${{ detalle.precio_unitario }} c/u</small>
+                                                    </div>
+                                                </div>
+                                                <span class="fw-bold text-dark">${{ detalle.subtotal }}</span>
+                                            </li>
+                                        {% endfor %}
+                                    </ul>
+                                </div>
+
+                                <!-- Datos de Entrega e Info -->
+                                <div class="col-lg-5 border-start border-light ps-lg-4">
+                                    <h6 class="fw-bold mb-3 text-secondary"><i class="fa-solid fa-truck me-1 text-danger"></i> Detalles de Entrega</h6>
+                                    <div class="mb-3 bg-light p-3 rounded-3">
+                                        <div class="mb-2">
+                                            <small class="text-secondary d-block fw-bold small text-uppercase">Dirección:</small>
+                                            <span class="text-dark">{{ pedido.direccion_entrega }}</span>
+                                        </div>
+                                        <div>
+                                            <small class="text-secondary d-block fw-bold small text-uppercase">Teléfono de contacto:</small>
+                                            <span class="text-dark">{{ pedido.telefono }}</span>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="d-flex justify-content-between align-items-center p-3 rounded-3 bg-danger-subtle text-danger">
+                                        <span class="fw-bold fs-5">Monto Total:</span>
+                                        <span class="fw-bold fs-4">${{ pedido.total }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <!-- Empty History state -->
+        <div class="card border-0 shadow-sm rounded-4 text-center p-5">
+            <div class="card-body">
+                <i class="fa-solid fa-receipt text-secondary display-1 mb-4"></i>
+                <h3 class="fw-bold text-dark">No has realizado pedidos aún</h3>
+                <p class="text-secondary max-w-500 mx-auto mb-4">Explora nuestro menú digital lleno de sabores irresistibles y realiza tu primer pedido ahora mismo.</p>
+                <a href="{% url 'productos:menu' %}" class="btn btn-danger rounded-pill px-5 py-2.5 fw-bold">
+                    <i class="fa-solid fa-utensils me-2"></i> Ver el Menú
+                </a>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
